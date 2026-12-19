@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pemutar Musik Sederhana</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #121212;
+      color: #ffffff;
+      padding: 16px;
+    }
+    .player {
+      width: 100%;
+      max-width: 380px;
+      background: #1e1e1e;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+    .title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin: 0 0 4px 0;
+    }
+    .artist {
+      font-size: 0.95rem;
+      color: #b3b3b3;
+      margin: 0 0 20px 0;
+    }
+    input[type="range"] {
+      width: 100%;
+      cursor: pointer;
+      accent-color: #1db954;
+      margin-bottom: 16px;
+    }
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    button {
+      background: #2a2a2a;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    button.play-btn {
+      background: #1db954;
+      color: #000000;
+      font-weight: 700;
+      padding: 10px 24px;
+    }
+    .playlist {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      border-top: 1px solid #333333;
+    }
+    .playlist li {
+      padding: 10px 8px;
+      border-bottom: 1px solid #2b2b2b;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .playlist li.active {
+      color: #1db954;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="player">
+    <p class="title" id="track-title">Judul Lagu</p>
+    <p class="artist" id="track-artist">Nama Artis</p>
+
+    <audio id="audio"></audio>
+    <input type="range" id="progress" value="0" min="0" max="100" step="1" />
+
+    <div class="controls">
+      <button id="prev-btn">Prev</button>
+      <button class="play-btn" id="play-btn">Play</button>
+      <button id="next-btn">Next</button>
+    </div>
+
+    <ul class="playlist" id="playlist"></ul>
+  </div>
+
+  <script>
+    const tracks = [
+      { title: "Lagu Pertama", artist: "Artis A", src: "lagu1.mp3" },
+      { title: "Lagu Kedua", artist: "Artis B", src: "lagu2.mp3" }
+    ];
+
+    let currentIndex = 0;
+    const audio = document.getElementById("audio");
+    const titleEl = document.getElementById("track-title");
+    const artistEl = document.getElementById("track-artist");
+    const playBtn = document.getElementById("play-btn");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const progress = document.getElementById("progress");
+    const playlistEl = document.getElementById("playlist");
+
+    function renderPlaylist() {
+      playlistEl.innerHTML = "";
+      tracks.forEach((track, index) => {
+        const li = document.createElement("li");
+        li.textContent = `${track.title} - ${track.artist}`;
+        if (index === currentIndex) li.classList.add("active");
+        li.addEventListener("click", () => {
+          loadTrack(index);
+          audio.play();
+          playBtn.textContent = "Pause";
+        });
+        playlistEl.appendChild(li);
+      });
+    }
+
+    function loadTrack(index) {
+      currentIndex = (index + tracks.length) % tracks.length;
+      const track = tracks[currentIndex];
+      titleEl.textContent = track.title;
+      artistEl.textContent = track.artist;
+      audio.src = track.src;
+      renderPlaylist();
+    }
+
+    playBtn.addEventListener("click", () => {
+      if (audio.paused) {
+        audio.play();
+        playBtn.textContent = "Pause";
+      } else {
+        audio.pause();
+        playBtn.textContent = "Play";
+      }
+    });
+
+    prevBtn.addEventListener("click", () => {
+      loadTrack(currentIndex - 1);
+      audio.play();
+      playBtn.textContent = "Pause";
+    });
+
+    nextBtn.addEventListener("click", () => {
+      loadTrack(currentIndex + 1);
+      audio.play();
+      playBtn.textContent = "Pause";
+    });
+
+    audio.addEventListener("timeupdate", () => {
+      if (audio.duration) {
+        progress.value = Math.floor((audio.currentTime / audio.duration) * 100);
+      }
+    });
+
+    progress.addEventListener("input", () => {
+      if (audio.duration) {
+        audio.currentTime = (progress.value / 100) * audio.duration;
+      }
+    });
+
+    audio.addEventListener("ended", () => {
+      nextBtn.click();
+    });
+
+    loadTrack(0);
+  </script>
+</body>
+</html>
